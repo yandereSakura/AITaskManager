@@ -1,20 +1,30 @@
-# Базовый образ с Node.js
+# Этап 1. Сборка React Frontend
+FROM node:20-slim AS frontend-build
+
+WORKDIR /frontend
+
+COPY frontend/package*.json ./
+RUN npm ci
+
+COPY frontend/ ./
+RUN npm run build
+
+
+# Этап 2. Подготовка Backend
 FROM node:20-slim
 
-# Рабочая директория внутри контейнера
 WORKDIR /app
 
-# Сначала копируем только package.json — это ускоряет повторные сборки
-COPY package*.json ./
+COPY backend/package*.json ./
+RUN npm install --omit=dev
 
-# Устанавливаем зависимости
-RUN npm install --production
+COPY backend/ ./
 
-# Копируем весь остальной код backend
-COPY . .
+# Перенос собранного React в папку Backend
+COPY --from=frontend-build /frontend/build ./public
 
-# Порт, который будет слушать приложение внутри контейнера
+ENV NODE_ENV=production
+
 EXPOSE 5000
 
-# Команда запуска сервера при старте контейнера
 CMD ["node", "index.js"]
