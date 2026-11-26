@@ -14,9 +14,6 @@ app.use(express.json());
 app.use(httpMetricsMiddleware);
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.get('/', (req, res) => {
-  res.send('Welcome to Task Manager!');
-});
 
 app.get('/metrics', async (req, res) => {
   try {
