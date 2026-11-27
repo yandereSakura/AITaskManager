@@ -3,3 +3,7 @@ node_modules/
 __pycache__/
 *.pyc
 *.csv
+.vagrant/
+backup_*.sql
+tasks_report.pdf
+chart_per_day.png

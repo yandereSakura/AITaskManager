@@ -1,0 +1,6 @@
+﻿python-dotenv
+pandas
+openpyxl
+psycopg2-binary
+matplotlib
+reportlab
