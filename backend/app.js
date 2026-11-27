@@ -39,6 +39,7 @@ app.use('/tasks', tasksRouter);
 app.use('/auth', authRouter);
 
 // Административные маршруты
-app.use('/admin', ipAllowlist(), adminRouter);
+app.use('/admin', ipAllowlist());
+app.use('/admin', adminRouter);
 
 module.exports = app;
