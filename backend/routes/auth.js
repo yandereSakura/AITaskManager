@@ -31,7 +31,7 @@ router.post('/register', async (req, res) => {
     if (err.code === '23505') {
       return res.status(409).json({ error: 'Такой пользователь уже существует' });
     }
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 });
 
@@ -47,7 +47,7 @@ router.post('/login', async (req, res) => {
     const preToken = jwt.sign({ id: user.id, step: 'mfa' }, JWT_SECRET, { expiresIn: '5m' });
     res.json({ mfaRequired: true, preToken });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 });
 
@@ -69,10 +69,14 @@ router.post('/login/mfa', async (req, res) => {
     if (!user || !authenticator.check(String(code || ''), user.totp_secret)) {
       return res.status(401).json({ error: 'Неверный код' });
     }
-    const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, { expiresIn: '1h' });
+    const token = jwt.sign(
+  { id: user.id, username: user.username, role: user.role },
+  JWT_SECRET,
+  { expiresIn: '1h' }
+);
     res.json({ token });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 });
 
@@ -82,7 +86,11 @@ router.get('/me', (req, res) => {
   try {
     const payload = jwt.verify(token, JWT_SECRET);
     if (payload.step) throw new Error('pre-auth token');
-    res.json({ id: payload.id, username: payload.username });
+    res.json({
+  id: payload.id,
+  username: payload.username,
+  role: payload.role
+});
   } catch {
     res.status(401).json({ error: 'Не авторизован' });
   }
