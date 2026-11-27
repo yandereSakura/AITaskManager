@@ -19,7 +19,7 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ error: 'Нужны имя и пароль (минимум 6 символов)' });
     }
     const passwordHash = await bcrypt.hash(password, 10);
-    const secret = authenticator.generateSecret(32);
+    const secret = authenticator.generateSecret() + authenticator.generateSecret();
     await pool.query(
       'INSERT INTO users (username, password_hash, totp_secret) VALUES ($1, $2, $3)',
       [username, passwordHash, secret]
